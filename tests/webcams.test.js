@@ -26,6 +26,14 @@ test('mezislužba: jen z webu, jen platná poloha, klíč se nevrací', async (t
   assert.deepEqual(JSON.parse(text).webcams.map((w) => w.id), [1]);
 });
 
+test('mezislužba: pustí aplikaci, cizí web s její hlavičkou ne', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ webcams: [] }));
+  const go = (headers) => worker.fetch(new Request('https://w.example/?lat=50&lon=14', { headers }), { WINDY_API_KEY: 'k' });
+  assert.equal((await go({ 'X-Pocasi-App': '2.1' })).status, 200);
+  assert.equal((await go({})).status, 403);
+  assert.equal((await go({ 'X-Pocasi-App': '2.1', Origin: 'https://jinde.cz' })).status, 403);
+});
+
 test('kamery seřazené podle vzdálenosti, cizí adresy neprojdou', () => {
   const cam = (title, lat, player = 'https://webcams.windy.com/p') => ({ title, lat, lon: 14, player });
   const r = L.parseWebcams({ webcams: [cam('daleko', 50.4), cam('blízko', 50.1), cam('zlá', 50, 'https://windy.com.zly.cz/'), cam('js', 50, 'javascript:1')] }, 50, 14);
