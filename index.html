@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com https://api.bigdatacloud.net; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com https://api.bigdatacloud.net https://pocasi-webkamery.jirka123soukup.workers.dev; img-src 'self' data: https://imgproxy.windy.com https://images-webcams.windy.com; frame-src https://webcams.windy.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Počasí Sever</title>
 <meta name="description" content="Předpověď počasí pro severní Čechy z modelů ICON a ECMWF.">
@@ -22,6 +22,9 @@
     <span class="place-name"><span id="place-icon" aria-hidden="true">📍</span> <span id="place-text">Počasí Sever</span> <span aria-hidden="true">▾</span></span>
     <span id="place-sub" class="muted small"></span>
   </button>
+  <button id="webcams" class="icon-btn" aria-label="Webkamery v okolí" title="Webkamery v okolí" aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11z"/></svg>
+  </button>
   <button id="refresh" class="icon-btn" aria-label="Obnovit" title="Obnovit">
     <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z"/></svg>
   </button>
@@ -36,6 +39,17 @@
     <button id="picker-close" class="icon-btn" aria-label="Zavřít">✕</button>
   </div>
   <div id="picker-list" class="picker-list"></div>
+</dialog>
+
+<dialog id="cams" aria-labelledby="cams-title">
+  <div class="cams-head">
+    <button id="cams-back" class="icon-btn" aria-label="Zpět na seznam" hidden>←</button>
+    <h2 id="cams-title">Webkamery v okolí</h2>
+    <button id="cams-close" class="icon-btn" aria-label="Zavřít">✕</button>
+  </div>
+  <div id="cams-player" hidden></div>
+  <div id="cams-list" class="picker-list"></div>
+  <p class="credit">Webcams provided by <a href="https://www.windy.com/" target="_blank" rel="noopener">windy.com</a> — <a href="https://www.windy.com/webcams/add" target="_blank" rel="noopener">add a webcam</a></p>
 </dialog>
 </body>
 </html>

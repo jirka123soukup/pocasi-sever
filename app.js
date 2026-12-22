@@ -1,6 +1,8 @@
 import * as L from './logic.js';
 
 const FALLBACK = { lat: 50.7663, lon: 15.0543, name: 'Liberec', fallback: true };
+// Adresa mezislužby webkamer (worker/index.js). Prázdná = tlačítko webkamer se neukáže.
+const WEBCAM_API = location.hostname === 'localhost' ? '/webcams' : 'https://pocasi-webkamery.jirka123soukup.workers.dev/';
 const STALE_MS = 30 * 60e3;
 const $ = (id) => document.getElementById(id);
 
@@ -378,6 +380,53 @@ $('place').addEventListener('click', () => { query.value = ''; searchSeq++; show
 $('picker-close').addEventListener('click', () => picker.close());
 picker.addEventListener('click', (e) => { if (e.target === picker) picker.close(); });
 picker.addEventListener('close', () => { clearTimeout(searchTimer); searchSeq++; });
+
+// ---------- webkamery ----------
+
+const cams = $('cams');
+let camSeq = 0;
+
+function showCamList() {
+  $('cams-player').replaceChildren(); // zastaví přehrávač
+  $('cams-player').hidden = true;
+  $('cams-back').hidden = true;
+  $('cams-list').hidden = false;
+  $('cams-title').textContent = 'Webkamery v okolí';
+}
+function playCam(cam) {
+  $('cams-title').textContent = cam.title;
+  $('cams-player').replaceChildren(
+    el('iframe', { src: cam.player, title: `Přehrávač: ${cam.title}`, allow: 'fullscreen', allowfullscreen: '' }),
+    el('p', {}, cam.detail ? el('a', { href: cam.detail, target: '_blank', rel: 'noopener' }, 'Otevřít na Windy.com') : ''));
+  $('cams-player').hidden = false;
+  $('cams-list').hidden = true;
+  $('cams-back').hidden = false;
+  $('cams-back').focus();
+}
+async function openCams() {
+  if (!state.place) return;
+  const { lat, lon } = state.place, seq = ++camSeq, list = $('cams-list');
+  const say = (t) => list.replaceChildren(el('p', { class: 'hint' }, t));
+  showCamList();
+  say('Hledám webkamery…');
+  cams.showModal();
+  try {
+    const found = L.parseWebcams(await getJson(`${WEBCAM_API}?lat=${lat.toFixed(2)}&lon=${lon.toFixed(2)}`), lat, lon);
+    if (seq !== camSeq) return;
+    if (!found.length) return say('Do 50 km tu není žádná webkamera.');
+    list.replaceChildren(...found.map((c) => el('button', { class: 'cam', onclick: () => playCam(c) },
+      c.image ? el('img', { src: c.image, alt: '', loading: 'lazy', width: 400, height: 224 }) : el('span', { class: 'noimg' }, '📷'),
+      el('span', {}, el('span', {}, c.title),
+        el('span', { class: 'muted small' }, `${Math.round(c.km)} km${c.updated ? ` · ${L.ago(c.updated)}` : ''}`)))));
+    list.scrollTop = 0;
+  } catch (e) { if (seq === camSeq) say(`⚠️ ${e.message}`); }
+}
+$('webcams').hidden = !WEBCAM_API;
+$('webcams').addEventListener('click', openCams);
+$('cams-back').addEventListener('click', showCamList);
+$('cams-close').addEventListener('click', () => cams.close());
+cams.addEventListener('click', (e) => { if (e.target === cams) cams.close(); });
+cams.addEventListener('close', () => { camSeq++; showCamList(); });
 
 // ---------- start ----------
 

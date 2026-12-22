@@ -165,6 +165,31 @@ export function parsePlaces(json) {
     .sort((a, b) => b.cz - a.cz)
     .map(({ cz, ...p }) => p);
 }
+export function distanceKm(lat1, lon1, lat2, lon2) {
+  const rad = Math.PI / 180;
+  const a = Math.sin((lat2 - lat1) * rad / 2) ** 2
+    + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin((lon2 - lon1) * rad / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(a));
+}
+/** Adresy ze sítě se pustí dál, jen když míří na Windy. */
+const windyUrl = (u) => { try { const x = new URL(u); return x.protocol === 'https:' && /(^|\.)windy\.com$/.test(x.hostname) ? x.href : null; } catch { return null; } };
+export function parseWebcams(json, lat, lon) {
+  return (json.webcams || [])
+    .map((w) => ({
+      title: w.title || 'Webkamera', km: distanceKm(lat, lon, w.lat, w.lon), updated: Date.parse(w.updated) || null,
+      image: windyUrl(w.image), player: windyUrl(w.player), detail: windyUrl(w.detail),
+    }))
+    .filter((w) => w.player && Number.isFinite(w.km))
+    .sort((a, b) => a.km - b.km);
+}
+export function ago(ms, now = Date.now()) {
+  const min = Math.max(0, Math.round((now - ms) / 60e3));
+  if (min < 1) return 'právě teď';
+  if (min < 60) return `před ${min} min`;
+  if (min < 48 * 60) return `před ${Math.round(min / 60)} h`;
+  return `před ${Math.round(min / 1440)} dny`;
+}
+
 /** Název obce k aktuální poloze; na dohledání stačí přesnost asi 100 m. */
 export const reverseUrl = (lat, lon) =>
   `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&localityLanguage=cs`;
