@@ -1,5 +1,6 @@
 // Cloudflare Worker: vrátí webkamery v okolí, klíč Windy zůstává v tajné proměnné WINDY_API_KEY.
 const ORIGINS = ['https://jirka123soukup.github.io'];
+const APP_HEADER = 'X-Pocasi-App'; // posílá aplikace pro Android (nemá Origin)
 const RADIUS_KM = 50;
 const LIMIT = 30;
 
@@ -9,8 +10,9 @@ export default {
     const headers = { 'Content-Type': 'application/json; charset=utf-8', Vary: 'Origin' };
     const reply = (status, body, extra = {}) => new Response(JSON.stringify(body), { status, headers: { ...headers, ...extra } });
 
-    if (!ORIGINS.includes(origin)) return reply(403, { reason: 'Přístup jen z webu Počasí Sever' });
-    headers['Access-Control-Allow-Origin'] = origin;
+    const fromSite = ORIGINS.includes(origin);
+    if (!fromSite && !(origin === '' && request.headers.has(APP_HEADER))) return reply(403, { reason: 'Přístup jen z Počasí Sever' });
+    if (fromSite) headers['Access-Control-Allow-Origin'] = origin;
     if (request.method !== 'GET') return reply(405, { reason: 'Jen GET' });
 
     const q = new URL(request.url).searchParams;
