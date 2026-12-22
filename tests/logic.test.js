@@ -55,3 +55,10 @@ test('neúplný poslední den se dopočítá z hodin', () => {
   assert.ok(Math.abs(d.mm - 2) < 1e-9);
   assert.equal(make(8).length, 0);
 });
+
+test('název obce: poloha se posílá zaokrouhlená, chybějící název nevadí', () => {
+  assert.match(L.reverseUrl(50.3569912, 13.7966712), /latitude=50\.357&longitude=13\.797&/);
+  assert.equal(L.parseReverse({ city: 'Louny', locality: 'X' }), 'Louny');
+  assert.equal(L.parseReverse({ city: '', locality: 'Chožov' }), 'Chožov');
+  assert.equal(L.parseReverse({}), null);
+});
