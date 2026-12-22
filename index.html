@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Počasí Sever</title>
+<meta name="description" content="Předpověď počasí pro severní Čechy z modelů ICON a ECMWF.">
+<meta name="theme-color" content="#f7f9fc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="Počasí Sever">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <button id="place" class="place" aria-haspopup="dialog">
+    <span class="place-name"><span id="place-icon" aria-hidden="true">📍</span> <span id="place-text">Počasí Sever</span> <span aria-hidden="true">▾</span></span>
+    <span id="place-sub" class="muted small"></span>
+  </button>
+  <button id="refresh" class="icon-btn" aria-label="Obnovit" title="Obnovit">
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z"/></svg>
+  </button>
+</header>
+<div id="tabs" class="tabs" role="tablist" aria-label="Délka předpovědi"></div>
+<main id="pager" class="pager"></main>
+<noscript><p>Pro zobrazení předpovědi je potřeba JavaScript.</p></noscript>
+
+<dialog id="picker" aria-label="Výběr místa">
+  <div class="picker-head">
+    <input id="query" type="search" placeholder="Hledat obec nebo místo…" aria-label="Hledat obec nebo místo" autocomplete="off" enterkeyhint="search">
+    <button id="picker-close" class="icon-btn" aria-label="Zavřít">✕</button>
+  </div>
+  <div id="picker-list" class="picker-list"></div>
+</dialog>
+</body>
+</html>
