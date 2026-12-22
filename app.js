@@ -78,7 +78,17 @@ async function refresh() {
     state.place = found ?? FALLBACK;
   }
   renderPlace();
+  if (!state.manual && !state.place.fallback) nameCurrentPlace(seq);
   await Promise.all(L.HORIZONS.map((_, i) => load(i)));
+}
+
+/** Název se doplní, až dorazí; předpověď na něj nečeká a bez něj zůstanou souřadnice. */
+async function nameCurrentPlace(seq) {
+  const place = state.place;
+  const name = await getJson(L.reverseUrl(place.lat, place.lon)).then(L.parseReverse, () => null);
+  if (!name || seq !== refreshSeq || state.place !== place) return;
+  place.name = name;
+  renderPlace();
 }
 
 async function load(i) {
@@ -124,7 +134,7 @@ function renderPlace() {
   $('place-text').textContent = p.name ?? 'Aktuální poloha';
   $('place-sub').textContent = state.manual ? p.region || 'Vybrané místo'
     : p.fallback ? 'Poloha nedostupná – zobrazuji Liberec'
-      : `${p.lat.toFixed(3)}° s. š., ${p.lon.toFixed(3)}° v. d.`;
+      : `${p.name ? 'Aktuální poloha · ' : ''}${p.lat.toFixed(3)}° s. š., ${p.lon.toFixed(3)}° v. d.`;
 }
 
 const tempEl = (v, cls = '') => el('span', { class: `${L.tempClass(v)} ${cls}` }, L.temp(v));
@@ -255,7 +265,8 @@ function renderPage(i) {
   else if (f) kids.push(...(h.id === 'SHORT' ? shortRange(f, inner.clientWidth - 32) : dailyRange(f, tab, inner.clientWidth - 32)));
   else if (!tab.error) kids.push(el('p', { class: 'message muted' }, 'Načítám předpověď…'));
   kids.push(el('footer', {}, 'Data: ', el('a', { href: 'https://open-meteo.com/', target: '_blank', rel: 'noopener' }, 'Open-Meteo'),
-    ' (CC BY 4.0), modely DWD ICON a ECMWF IFS. Poloha se posílá jen zaokrouhlená asi na 1 km.'));
+    ' (CC BY 4.0), modely DWD ICON a ECMWF IFS. Název aktuální polohy: ', el('a', { href: 'https://www.bigdatacloud.com/', target: '_blank', rel: 'noopener' }, 'BigDataCloud'),
+    '. Poloha se posílá jen zaokrouhlená: pro předpověď asi na 1 km, pro název obce asi na 100 m.'));
   inner.replaceChildren(...kids.filter(Boolean));
   const c = inner.querySelector('.chart');
   if (c) c.scrollLeft = chartX;

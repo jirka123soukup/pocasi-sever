@@ -165,4 +165,9 @@ export function parsePlaces(json) {
     .sort((a, b) => b.cz - a.cz)
     .map(({ cz, ...p }) => p);
 }
+/** Název obce k aktuální poloze; na dohledání stačí přesnost asi 100 m. */
+export const reverseUrl = (lat, lon) =>
+  `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&localityLanguage=cs`;
+export const parseReverse = (json) => json.city || json.locality || null;
+
 export const samePlace = (a, b) => !!a && !!b && Math.abs(a.lat - b.lat) < 0.001 && Math.abs(a.lon - b.lon) < 0.001;
